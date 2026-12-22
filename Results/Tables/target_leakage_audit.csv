@@ -1,0 +1,6 @@
+column,check,agreement_pct,action,reason
+irrigation_status,exact match with Dry_Stress,100.0,removed from data_clean.csv (moved to data_metadata.csv),Direct post-hoc reaction to Dry_Stress; 100% deterministic leakage.
+irrigation_amount_l,exact match with Dry_Stress,100.0,removed from data_clean.csv (moved to data_metadata.csv),Direct post-hoc reaction to Dry_Stress; 100% deterministic leakage.
+water_flow_rate_l_min,exact match with Dry_Stress,100.0,removed from data_clean.csv (moved to data_metadata.csv),Direct post-hoc reaction to Dry_Stress; 100% deterministic leakage.
+soil_moisture_pct + air_temperature_c + relative_humidity_pct,combined threshold rule vs environmental_condition,99.98,retained as raw predictors (documented caveat),Matches 14997/15000 rows using strict inequalities (remaining boundary cases are exact 2-decimal ties at 20.0/32.0/34.0/80.0/85.0). Retained because they are primary physical inputs monitored at prediction time; models will likely recover near-perfect scores unless evaluated without them.
+sensor_status,relationship with target and battery/signal,,retained as raw predictor,Independent of target; reflects IoT node telemetry (Active/Low_Battery/Weak_Signal).
