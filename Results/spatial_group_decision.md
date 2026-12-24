@@ -29,3 +29,7 @@ Per the project protocol, spatial cross-validation is only run when group identi
 - **Validation used instead:** Stratified K-Fold (exchangeable baseline) and chronological `TimeSeriesSplit` (valid given the regular 30-minute global timestamp grid).
 
 See `Results/Tables/spatial_diagnostics.csv`, `Results/Tables/sensor_zone_cross_tab.csv`, `Results/Tables/sensor_location_detail.csv`, and `Results/Figures/spatial_diagnostics.png`.
+
+## Note on lag features (Step 10)
+
+Lag-1 and lag-2 features are computed over the full 30-minute series, not separately per sensor. Sensor identity is not a stable physical series in this dataset (see point 4 above), so per-sensor lags would mix readings from different elapsed times. Each lag therefore refers to the previous and second-previous timestamp of the whole series.
