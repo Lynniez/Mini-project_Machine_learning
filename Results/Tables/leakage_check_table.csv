@@ -1,0 +1,20 @@
+check,expected,result,evidence
+Row identity,row_id unique,PASS,15000 rows
+Development/test overlap,no shared row_id,PASS,0 shared
+Development/gap overlap,no shared row_id,PASS,0 shared
+Partitions cover data,dev+gap+test = all rows,PASS,12702+48+2250
+Partition chronology,dev < gap < test,PASS,"dev ends 2024-09-21 14:30:00, test starts 2024-09-22 15:00:00"
+Train/validation overlap (stratified),0,PASS,0 shared
+Test not in stratified folds,no test rows,PASS,all folds checked
+Each dev row validated once per repetition,True,PASS,all repetitions checked
+Temporal ordering,train precedes validation,PASS,all folds
+Gap respected,>= 24 h before validation,PASS,min 24.50 h
+Train/validation overlap (temporal),0,PASS,0 shared
+Test not in temporal folds,no test rows,PASS,all folds checked
+Stratification,fold shares within 0.01 of development,PASS,max difference 0.0009
+Spatial group isolation,N/A: spatial CV removed,PASS,sensors span all zones; coordinates vary within sensor (see spatial_group_decision.md)
+Scaler/imputer/encoder,by construction,PASS,fitted inside Pipeline on training folds only
+Feature selection/PCA,by construction,PASS,not used
+Outlier thresholds,by construction,PASS,clipping learned on training folds only (E4)
+Resampling,by construction,PASS,not used
+Test independence,by construction,PASS,test rows never used for modelling or selection

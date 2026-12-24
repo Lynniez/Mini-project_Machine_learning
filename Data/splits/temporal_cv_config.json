@@ -1,0 +1,8 @@
+{
+  "n_splits": 5,
+  "gap_steps": 48,
+  "gap_unit": "unique timestamps (24 h at 30-minute sampling)",
+  "timestamp_column": "timestamp",
+  "ordering_rule": "ascending timestamp, expanding training window",
+  "dataset_version": "data_clean_v1"
+}
