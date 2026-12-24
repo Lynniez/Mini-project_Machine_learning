@@ -1,117 +1,105 @@
-# Precision Agriculture Monitoring — Part 1 (Student A: Phases 1–2)
+# Precision Agriculture Monitoring — Part 1
 
-Part 1 submission files for **Student A** (data audit, cleaning, exploratory analysis, time-axis checks, spatial diagnostics, temporal/lead-lag analysis, and Phases 1–2 report and slides).
+Supervised multi-class classification of agricultural environmental stress states (`environmental_condition`) using IoT sensor data. This repository contains Part 1 of the mini-project: data audit and cleaning, exploratory analysis, time-axis and spatial diagnostics, temporal and lead-lag analysis, validation splits, temporal features, automated leakage checks, and initial Decision Tree and Random Forest cross-validation experiments.
 
-**Dataset:** `precision_agriculture_dataset.csv` — [Precision Agriculture Monitoring Dataset (Kaggle, `colabsss`)](https://www.kaggle.com/datasets/colabsss/precision-agriculture-monitoring-dataset)
-- Raw shape: **15,000 rows × 32 columns** (kept unchanged in `Data/raw/precision_agriculture_dataset.csv`, gitignored)
-- Time span: `2024-01-01 00:00:00` to `2024-11-08 11:30:00` (strictly regular 30-min global grid)
-- Target column: `environmental_condition` (5 classes: `Optimal`, `Dry_Stress`, `Adverse`, `High_Humidity`, `Heat_Stress`; imbalance ratio **10.55 : 1**)
-- Permanent row key: `row_id` (`0` to `14999`, original row order)
-- Global random seed: `42`
+## Dataset
 
-> **Note for Student B:** Start from **`Data/processed/data_clean.csv`** (`15,000 × 26`: `row_id`, `timestamp`, `environmental_condition`, and 23 retained raw predictors). Do not join `irrigation_status`, `irrigation_amount_l`, or `water_flow_rate_l_min` from `data_metadata.csv` into features—they match `Dry_Stress` on 100% of rows. Do **not** run spatial `GroupKFold`; see `Results/spatial_group_decision.md` and `Data/processed/spatial_cv_config.json`.
+- **Source:** [Precision Agriculture Monitoring Dataset (Kaggle, `colabsss`)](https://www.kaggle.com/datasets/colabsss/precision-agriculture-monitoring-dataset)
+- **Raw input:** `Data/raw/precision_agriculture_dataset.csv` (`15,000 x 32`, untouched, gitignored)
+- **Cleaned reference dataset:** `Data/processed/data_clean.csv` (`15,000 x 26`: `row_id`, `timestamp`, `environmental_condition`, 20 numeric and 3 categorical raw predictors)
+- **Metadata file:** `Data/processed/data_metadata.csv` (`15,000 x 8`: `row_id`, 4 spatial columns, 3 removed irrigation columns)
+- **Time span:** `2024-01-01 00:00:00` to `2024-11-08 11:30:00` (15,000 unique timestamps, 1 row per 30-minute interval, 0 missing intervals)
+- **Target (`environmental_condition`):** 5 classes — `Optimal` (42.55%), `Dry_Stress` (23.71%), `Adverse` (22.41%), `High_Humidity` (7.29%), `Heat_Stress` (4.03%); imbalance ratio `10.55 : 1`
+- **Row identifier:** `row_id` (`0` to `14,999`, original CSV order)
+- **Random seed:** `random_state = 42` (`42, 43, 44` for the 3 repeated stratified runs)
 
----
+> Note: the workflow brief mentioned PM2.5 air-quality data in two places; the assigned file is agricultural sensor data and was used as delivered.
 
-## Key findings from Phases 1–2
+## Key Decisions and Results
 
-1. **Direct target leakage removed.** `irrigation_status == "On"`, `irrigation_amount_l > 0`, and `water_flow_rate_l_min > 0` agree with `environmental_condition == "Dry_Stress"` on all 15,000 rows (100.0%). All three were moved to `Data/data_metadata.csv`.
-2. **Threshold-based target caveat.** `soil_moisture_pct`, `air_temperature_c`, and `relative_humidity_pct` reproduce `environmental_condition` on 14,997 / 15,000 rows (99.98%) using sharp cutoff rules (the remaining 3 rows sit on exact 2-decimal ties). They remain in `data_clean.csv` because they are primary physical inputs monitored at observation time, but models will score near 1.0 unless also stress-tested without them.
-3. **Multicollinearity.** Six pairs exceed `|r| = 0.9` (Pearson or Spearman), led by `solar_radiation_w_m2` vs `light_intensity_lux` (`r = 0.9895`) and `evapotranspiration_mm` (VIF = 214,030). Nothing was dropped before CV so selection/ablation stays leak-free inside folds.
-4. **Spatial metadata is unreliable — no spatial CV.** Every one of the 30 `sensor_node_id` values appears in all 5 `field_zone` values (chi-squared = 140.48, df = 116, `p = 0.0607`). Coordinates are uniformly scattered over a ~267 × 196 km box (mean pairwise bbox IoU = 0.992 across sensors, 0.999 across zones). Spatial `GroupKFold` is disabled (`run_spatial_cv: false`).
-5. **Time axis is clean globally, irregular per sensor.** Globally there are 0 missing timestamps, 0 duplicates, and every consecutive gap is exactly 30 minutes. Within a single `sensor_node_id`, however, the mean gap is **14.97 hours** (median 10.5 h, max 134.0 h). Keep that in mind before building per-sensor lags in Step 10.
-6. **Diurnal cycle, no monthly drift.** Temperature, humidity, solar radiation, light, evapotranspiration, and leaf wetness show strong 24-hour (lag-48) autocorrelation, while `soil_moisture_pct` and `rainfall_mm` behave like i.i.d. series. Monthly target shares stay flat (Jan–Nov 2024), whereas hourly shares shift strongly (`Heat_Stress` peaks midday, `High_Humidity` at night).
-7. **Lead-lag (±6 h window).** Every tested pair peaks at lag `0` (contemporaneous), including `rainfall_mm -> soil_moisture_pct` (`r = +0.168`).
+- **Data quality:** 0 missing values, 0 duplicates, and 0 out-of-bounds readings. No imputation, row removal, scaling, or global feature selection was applied in `data_clean.csv`.
+- **Target leakage:** `irrigation_status`, `irrigation_amount_l`, and `water_flow_rate_l_min` match `Dry_Stress` with 100% agreement (`3,557/3,557` On/positive, `11,443/11,443` Off/zero) and were moved to `data_metadata.csv`. Sharp thresholds on `soil_moisture_pct`, `air_temperature_c`, and `relative_humidity_pct` reproduce `environmental_condition` on `14,997 / 15,000` rows (99.98%); those three columns stay in `data_clean.csv`, and `soil_moisture_pct` plus its lags were excluded from all modeling runs.
+- **Spatial CV excluded:** all 30 `sensor_node_id` values appear in all 5 `field_zone` values (chi2 = 140.48, df = 116, `p = 0.0607`), with GPS coordinates scattered uniformly across a ~267 x 196 km area (mean bbox IoU `0.992` sensors / `0.999` zones). Spatial `GroupKFold` was not run (`run_spatial_cv: false` in `Data/processed/spatial_cv_config.json`).
+- **Temporal structure:** strong 24-hour cycle (lag 48) in weather variables, no monthly drift, and no statistically significant linear autocorrelation in `soil_moisture_pct`, `rainfall_mm`, or `Dry_Stress` over lags 1-48. Per-sensor gaps average `14.97` hours, so lags were computed on the global 30-minute grid. All 8 tested lead-lag pairs peaked at lag 0 within the +/- 6 h window.
+- **Splits & CV:** chronological holdout split into development (`12,702` rows), 24-hour gap (`48` rows), and locked final test (`2,250` rows). Two separate CV schemes were created inside development: Repeated Stratified K-Fold (`3 x 10 = 30` folds) and `TimeSeriesSplit` (`5` folds, `gap = 48`). All **19 automated leakage checks passed**.
+- **Initial model comparison (5-fold CV, `soil_moisture_pct` excluded):** Random Forest outperformed Decision Tree under both schemes (Macro-F1 `0.669` vs `0.616` Stratified E1; `0.670` vs `0.620` Temporal E1). In-fold winsorizing (`E4`) had negligible impact (`+0.001` / `+0.003`), and temporal features (`E5`) did not improve Random Forest (`0.667` / `0.657`).
 
----
+## Repository Structure
 
-## Folder layout
-
-```
+```text
 Mini-project_Machine_learning/
 ├── README.md
 ├── requirements.txt
 ├── Data/
 │   ├── raw/
-│   │   └── precision_agriculture_dataset.csv   # unchanged raw copy (gitignored)
+│   │   └── precision_agriculture_dataset.csv   # untouched raw dataset (gitignored)
 │   ├── processed/
-│   │   ├── data_clean.csv                      # shared cleaned dataset for Student B & all groups
-│   │   ├── data_metadata.csv                   # row_id + spatial cols + removed leakage cols
+│   │   ├── data_clean.csv                      # shared cleaned dataset
+│   │   ├── data_metadata.csv                   # row_id, spatial & irrigation columns
 │   │   ├── dataset_manifest.json               # schema, SHA-256 hashes, seed, versions
-│   │   └── spatial_cv_config.json              # run_spatial_cv: false + justification
-│   └── splits/                                 # reserved for Student B (Steps 5–7)
+│   │   ├── spatial_cv_config.json              # run_spatial_cv: false + stats
+│   │   └── temporal_features.csv               # hour_sin/cos + global lag-1/lag-2 (15,000 x 41)
+│   └── splits/
+│       ├── dev_index.csv
+│       ├── gap_index.csv
+│       ├── test_index.csv
+│       ├── split_summary.json
+│       ├── splits_stratified.csv
+│       ├── splits_stratified.json
+│       ├── stratified_class_counts.csv
+│       ├── stratified_cv_config.json
+│       ├── splits_temporal.csv
+│       ├── splits_temporal.json
+│       ├── temporal_class_counts.csv
+│       ├── temporal_fold_summary.csv
+│       └── temporal_cv_config.json
 ├── Source_Code/
-│   ├── 01_clean_and_eda.py                 # Phase 1 (Steps 1–9) + EDA/VIF/separability/outliers
-│   ├── 02_spatial_checks.py                # Phase 2 Step 2 & Phase 3 Step 8 decision
-│   ├── 03_temporal_analysis.py             # Phase 2 Steps 1, 3, and 4
-│   ├── build_slides.py                     # generates Presentation/GroupXX_Presentation_Phases1_2.pptx (+ PDF)
-│   └── config.py, splits.py, pipeline.py, temporal_features.py, metrics.py, run_experiments.py  # Student B placeholders
+│   ├── 01_clean_and_eda.py                     # audit, cleaning, EDA, VIF, PCA, outliers
+│   ├── 02_spatial_checks.py                    # spatial diagnostics & GroupKFold decision
+│   ├── 03_temporal_analysis.py                 # time axis, ACF/PACF, ADF/KPSS/LB, drift, lead-lag
+│   ├── splits.py                               # chronological dev / gap / test split
+│   ├── stratified_folds.py                     # Repeated Stratified K-Fold (3 x 10)
+│   ├── leakage_checks.py                       # 19 automated leakage assertions
+│   ├── make_figures.py                         # confusion matrices & CV comparison plots
+│   └── build_slides.py                         # slide deck generator
 ├── Results/
-│   ├── spatial_group_decision.md           # written justification against spatial GroupKFold
-│   ├── Tables/                             # all Phase 1–2 CSV tables
-│   └── Figures/                            # all generated plots (.png and .pdf)
+│   ├── spatial_group_decision.md
+│   ├── Tables/                                 # EDA, temporal, spatial, leakage & CV CSVs
+│   └── Figures/                                # all plots (.png / .pdf)
 ├── Report/
-│   ├── GroupXX_Report_Phases1_2.tex        # LaTeX source (Phases 1–2)
-│   └── GroupXX_Report_Phases1_2.pdf        # compiled report PDF
+│   └── ML-Report.pdf                           # Part 1 technical report
 └── Presentation/
-    ├── GroupXX_Presentation_Phases1_2.pptx # editable slides (Phases 1–2)
-    └── GroupXX_Presentation_Phases1_2.pdf  # exported PDF slides
+    └── Precision Agriculture Monitoring Mini Project part1-1.pdf  # Part 1 slides (.pdf / .pptx)
 ```
 
-### Main CSV/JSON outputs
+## Main Outputs
 
-| File | Location | Contents |
-|---|---|---|
-| `data_clean.csv` | `Data/processed/` | `row_id`, `timestamp`, target, 23 raw predictors (no imputation/scaling/selection) |
-| `data_metadata.csv` | `Data/processed/` | `row_id`, 4 spatial cols, 3 removed leakage cols |
-| `dataset_manifest.json` | `Data/processed/` | SHA-256 hashes, row/column counts, target, frequency, Python version |
-| `spatial_cv_config.json` | `Data/processed/` | Spatial CV gate (`run_spatial_cv: false`) and diagnostics summary |
-| `cleaning_decisions.csv` | `Results/Tables/` | Every fixed rule, action, reason, and evidence |
-| `data_quality_report.csv` | `Results/Tables/` | Missing counts, unique counts, duplicate checks, bound checks |
-| `target_leakage_audit.csv` | `Results/Tables/` | Leakage agreement checks and threshold rule audit |
-| `Exploratory_Data.csv` | `Results/Tables/` | Numeric summary stats (min, quartiles, max, mean, std, IQR, skew, kurtosis) |
-| `categorical_summary.csv` | `Results/Tables/` | Modalities and value counts for categorical columns |
-| `class_distribution.csv` | `Results/Tables/` | Target counts, percentages, and ratio to minority class |
-| `outlier_summary.csv` | `Results/Tables/` | IQR, z-score (`|z| > 3`), Isolation Forest, and LOF counts |
-| `high_correlations.csv` | `Results/Tables/` | Pairs with `|r| >= 0.7` (Pearson & Spearman, `> 0.9` flag) |
-| `vif_summary.csv` | `Results/Tables/` | Variance inflation factors for retained numeric predictors |
-| `class_separability.csv` | `Results/Tables/` | One-vs-rest Fisher ratios and silhouette scores (4,000-row sample) |
-| `spatial_diagnostics.csv` | `Results/Tables/` | Per-candidate spatial metrics (`sensor_node_id`, `field_zone`) |
-| `sensor_zone_cross_tab.csv` | `Results/Tables/` | Observation counts for every sensor × zone pair |
-| `sensor_location_detail.csv` | `Results/Tables/` | Lat/lon min, max, std, and km span for each of the 30 sensors |
-| `Exploratory_temporal.csv` | `Results/Tables/` | Time-axis checks, ADF, KPSS, Ljung–Box (lag 48), and target autocorrelation |
-| `lead_lag_analysis.csv` | `Results/Tables/` | ±6 h cross-correlations with explicit future-lag leakage flags |
+| Category | Key Files |
+|---|---|
+| Data & manifests | `data_clean.csv`, `data_metadata.csv`, `dataset_manifest.json`, `spatial_cv_config.json`, `temporal_features.csv` |
+| Splits | `dev_index.csv`, `gap_index.csv`, `test_index.csv`, `split_summary.json`, `splits_stratified.csv`/`.json`, `stratified_class_counts.csv`, `stratified_cv_config.json`, `splits_temporal.csv`/`.json`, `temporal_class_counts.csv`, `temporal_fold_summary.csv`, `temporal_cv_config.json` |
+| Exploratory & diagnostic tables | `cleaning_decisions.csv`, `data_quality_report.csv`, `target_leakage_audit.csv`, `Exploratory_Data.csv`, `categorical_summary.csv`, `class_distribution.csv`, `outlier_summary.csv`, `high_correlations.csv`, `vif_summary.csv`, `class_separability.csv`, `spatial_diagnostics.csv`, `sensor_zone_cross_tab.csv`, `sensor_location_detail.csv`, `Exploratory_temporal.csv`, `lead_lag_analysis.csv` |
+| Leakage & CV tables | `leakage_check_table.csv`, `fold_metrics.csv`, `fold_predictions.csv`, `compare_cv_results.csv` |
+| Figures | `eda_leakage_proof`, `eda_categoricals`, `eda_histograms`, `eda_boxplots`, `eda_correlation_heatmap`, `eda_pca_scatter`, `timestamp_checks`, `spatial_diagnostics`, `acf_pacf`, `seasonality_mesure`, `date_per_hour`, `target_drift_mesure`, `lead_lag_plot`, `confusion_matrix.png`, `cv_results_comparison.png` |
 
----
+## Setup and Reproduction
 
-## Reproduction
-
-Tested with **Python 3.13.2** on Windows (dependencies pinned in `requirements.txt`).
+Tested with **Python 3.13.2** (exact package versions in `requirements.txt`):
 
 ```bash
 pip install -r requirements.txt
+```
 
+Place `precision_agriculture_dataset.csv` inside `Data/raw/`, then run scripts in order from the repository root:
+
+```bash
 python Source_Code/01_clean_and_eda.py
 python Source_Code/02_spatial_checks.py
 python Source_Code/03_temporal_analysis.py
-python Source_Code/build_slides.py
+python Source_Code/splits.py
+python Source_Code/stratified_folds.py
+python Source_Code/leakage_checks.py
+python Source_Code/make_figures.py
 ```
 
-Compile the LaTeX report (requires MiKTeX / TeX Live):
-
-```bash
-cd Report
-pdflatex GroupXX_Report_Phases1_2.tex
-pdflatex GroupXX_Report_Phases1_2.tex
-```
-
-To regenerate `Presentation/GroupXX_Presentation_Phases1_2.pdf`, either export the `.pptx` from PowerPoint/LibreOffice or print the generated HTML slides via headless Chrome/Edge.
-
----
-
-## Remaining items for Student B (Phases 3–4)
-
-- Shared `config.py` and leak-free preprocessing pipeline (`sklearn` / `imblearn`)
-- Phase 3 Steps 5–7: chronological development / 24-hour gap (48 rows) / final test split, Repeated Stratified K-Fold (3 × 10), and `TimeSeriesSplit` (5 folds, gap = 48)
-- Phase 4 Steps 10–11: causal temporal features (note the irregular per-sensor gap above), CV experiments, confusion matrices, and leakage-check table
-- Merge Phases 3–4 into the final report PDF and presentation deck, and rename `GroupXX_` to the assigned group number before submission
+If `scikit-learn` encounters DLL errors on Windows, run `stratified_folds.py` and the CV experiment scripts in Google Colab and run `make_figures.py` locally.

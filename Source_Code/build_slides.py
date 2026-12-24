@@ -1,9 +1,3 @@
-"""Build clean academic slides for Part 1 (Student A: Phases 1-2).
-
-Creates:
-  Presentation/GroupXX_Presentation_Phases1_2.pptx  (editable PowerPoint)
-  Presentation/slides_preview.html                  (matching HTML for PDF print)
-"""
 
 from __future__ import annotations
 
