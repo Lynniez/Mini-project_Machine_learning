@@ -1,0 +1,26 @@
+{
+  "rule": "chronological: development | gap | final test; CV folds only inside development",
+  "gap_steps": 48,
+  "gap_hours": 24.0,
+  "test_fraction": 0.15,
+  "row_counts": {
+    "development": 12702,
+    "test": 2250,
+    "gap": 48
+  },
+  "date_boundaries": {
+    "development": [
+      "2024-01-01 00:00:00",
+      "2024-09-21 14:30:00"
+    ],
+    "gap": [
+      "2024-09-21 15:00:00",
+      "2024-09-22 14:30:00"
+    ],
+    "test": [
+      "2024-09-22 15:00:00",
+      "2024-11-08 11:30:00"
+    ]
+  },
+  "dataset_version": "data_clean_v1"
+}

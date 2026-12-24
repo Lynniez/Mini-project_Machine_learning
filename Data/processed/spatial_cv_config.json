@@ -1,0 +1,31 @@
+{
+  "run_spatial_cv": false,
+  "candidates_tested": [
+    "sensor_node_id",
+    "field_zone"
+  ],
+  "sensor_node_id_valid": false,
+  "field_zone_valid": false,
+  "chi2_sensor_vs_zone": 140.478,
+  "chi2_dof": 116,
+  "chi2_pvalue": 0.0607,
+  "global_lat_range": [
+    10.8003,
+    13.1997
+  ],
+  "global_lon_range": [
+    78.5001,
+    80.2998
+  ],
+  "global_span_km": [
+    267.1,
+    196.0
+  ],
+  "uniform_theoretical_lat_std": 0.6926,
+  "uniform_theoretical_lon_std": 0.5195,
+  "per_sensor_gap_hours_mean": 14.97,
+  "per_sensor_gap_hours_median": 10.5,
+  "per_sensor_gap_hours_max": 134.0,
+  "reason": "Neither sensor_node_id nor field_zone maps to stable, non-overlapping physical locations. All 30 sensors appear in all 5 zones (chi2 p=0.0607) and span virtually the entire ~267 km x 196 km bounding box with uniform lat/lon variance.",
+  "dataset_version": "data_clean.csv v1.0.0"
+}

@@ -1,0 +1,90 @@
+{
+  "source_file": "precision_agriculture_dataset.csv",
+  "source_url": "https://www.kaggle.com/datasets/colabsss/precision-agriculture-monitoring-dataset",
+  "source_sha256": "f7129d10677bdce18b177529f482f497e1f37732800eb32ab2415083528beba2",
+  "raw_shape": [
+    15000,
+    32
+  ],
+  "clean_file": "Data/processed/data_clean.csv",
+  "clean_sha256": "cc32c27cdaf1e92c2747e0a0c4827950bb4f3cb7116156c7ffcce372cb6b19a4",
+  "clean_shape": [
+    15000,
+    26
+  ],
+  "metadata_file": "Data/processed/data_metadata.csv",
+  "target_column": "environmental_condition",
+  "target_type": "multiclass (5 classes)",
+  "row_id_definition": "0-based integer index reflecting original CSV row order, preserved unchanged",
+  "timestamp_column": "timestamp",
+  "timestamp_min": "2024-01-01 00:00:00",
+  "timestamp_max": "2024-11-08 11:30:00",
+  "timestamp_frequency": "30min (strictly regular, 0 missing intervals)",
+  "retained_predictors": [
+    "crop_type",
+    "growth_stage",
+    "air_temperature_c",
+    "relative_humidity_pct",
+    "soil_temperature_c",
+    "soil_moisture_pct",
+    "soil_ph",
+    "soil_ec_ds_m",
+    "nitrogen_mg_kg",
+    "phosphorus_mg_kg",
+    "potassium_mg_kg",
+    "atmospheric_pressure_hpa",
+    "solar_radiation_w_m2",
+    "light_intensity_lux",
+    "wind_speed_m_s",
+    "wind_direction_deg",
+    "rainfall_mm",
+    "leaf_wetness_pct",
+    "co2_ppm",
+    "evapotranspiration_mm",
+    "battery_level_pct",
+    "signal_strength_dbm",
+    "sensor_status"
+  ],
+  "numeric_predictors": [
+    "air_temperature_c",
+    "relative_humidity_pct",
+    "soil_temperature_c",
+    "soil_moisture_pct",
+    "soil_ph",
+    "soil_ec_ds_m",
+    "nitrogen_mg_kg",
+    "phosphorus_mg_kg",
+    "potassium_mg_kg",
+    "atmospheric_pressure_hpa",
+    "solar_radiation_w_m2",
+    "light_intensity_lux",
+    "wind_speed_m_s",
+    "wind_direction_deg",
+    "rainfall_mm",
+    "leaf_wetness_pct",
+    "co2_ppm",
+    "evapotranspiration_mm",
+    "battery_level_pct",
+    "signal_strength_dbm"
+  ],
+  "categorical_predictors": [
+    "crop_type",
+    "growth_stage",
+    "sensor_status"
+  ],
+  "moved_to_metadata_leakage": [
+    "irrigation_status",
+    "irrigation_amount_l",
+    "water_flow_rate_l_min"
+  ],
+  "moved_to_metadata_spatial": [
+    "sensor_node_id",
+    "field_zone",
+    "latitude",
+    "longitude"
+  ],
+  "random_seed": 42,
+  "script_version": "1.0.0",
+  "python_version": "3.13.2",
+  "platform": "Windows-11-10.0.26300-SP0"
+}

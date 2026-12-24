@@ -1,0 +1,5 @@
+variable,n_modalities,top_category,top_count,min_category,min_count,value_counts
+crop_type,5,Cotton,3092,Wheat,2937,"{""Cotton"": 3092, ""Tomato"": 3046, ""Maize"": 2974, ""Rice"": 2951, ""Wheat"": 2937}"
+growth_stage,5,Vegetative,3073,Seedling,2958,"{""Vegetative"": 3073, ""Maturity"": 3020, ""Fruiting"": 2980, ""Flowering"": 2969, ""Seedling"": 2958}"
+sensor_status,3,Active,13193,Weak_Signal,736,"{""Active"": 13193, ""Low_Battery"": 1071, ""Weak_Signal"": 736}"
+environmental_condition,5,Optimal,6383,Heat_Stress,605,"{""Optimal"": 6383, ""Dry_Stress"": 3557, ""Adverse"": 3361, ""High_Humidity"": 1094, ""Heat_Stress"": 605}"

@@ -1,0 +1,3 @@
+candidate_group,n_groups,obs_per_group_min,obs_per_group_median,obs_per_group_max,lat_std_mean_deg,lon_std_mean_deg,median_span_ns_km,median_span_ew_km,pairwise_bbox_iou_mean,pairwise_bbox_iou_min,cross_mapping,stable_physical_location,valid_for_spatial_groupkfold
+sensor_node_id,30,453,492.5,553,0.692,0.5219,266.0,195.2,0.9918,0.9809,5-5 zones per sensor (all 30 in all 5 zones),False,False
+field_zone,5,2924,3013.0,3055,0.6925,0.5221,266.9,195.9,0.9988,0.9981,30-30 sensors per zone (all 30 in every zone),False,False

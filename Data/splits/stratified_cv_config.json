@@ -1,0 +1,12 @@
+{
+  "n_splits": 10,
+  "n_repeats": 3,
+  "random_seeds": [
+    42,
+    43,
+    44
+  ],
+  "shuffle": true,
+  "target_column": "environmental_condition",
+  "dataset_version": "data_clean_v1"
+}

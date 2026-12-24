@@ -1,0 +1,16 @@
+var_1,var_2,pearson_r,spearman_rho,above_0_9
+solar_radiation_w_m2,light_intensity_lux,0.9895,0.9958,True
+solar_radiation_w_m2,evapotranspiration_mm,0.9734,0.9132,True
+light_intensity_lux,evapotranspiration_mm,0.9632,0.9096,True
+air_temperature_c,soil_temperature_c,0.9614,0.9627,True
+air_temperature_c,evapotranspiration_mm,0.9105,0.9448,True
+soil_temperature_c,evapotranspiration_mm,0.8768,0.9124,True
+relative_humidity_pct,evapotranspiration_mm,-0.8272,-0.8686,False
+air_temperature_c,solar_radiation_w_m2,0.819,0.8505,False
+air_temperature_c,light_intensity_lux,0.8105,0.8488,False
+soil_temperature_c,solar_radiation_w_m2,0.7894,0.8257,False
+soil_temperature_c,light_intensity_lux,0.781,0.8241,False
+air_temperature_c,relative_humidity_pct,-0.7662,-0.7798,False
+relative_humidity_pct,solar_radiation_w_m2,-0.7386,-0.7797,False
+relative_humidity_pct,soil_temperature_c,-0.7353,-0.7531,False
+relative_humidity_pct,light_intensity_lux,-0.7312,-0.7783,False
